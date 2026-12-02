@@ -38,8 +38,8 @@ class SettingsController extends Controller
             'realtime' => [
                 'protocol' => 'pusher',
                 'app_key' => config('reverb.apps.apps.0.key'),
-                'port' => (int) config('reverb.servers.reverb.port', 8080),
-                'scheme' => config('reverb.apps.apps.0.options.scheme', 'http') === 'https' ? 'wss' : 'ws',
+                'port' => (int) (config('lab.realtime.public_port') ?? config('reverb.apps.apps.0.options.port', 8080)),
+                'scheme' => (config('lab.realtime.public_scheme') ?? config('reverb.apps.apps.0.options.scheme', 'http')) === 'https' ? 'wss' : 'ws',
                 'channel_pattern' => 'private-lab.stream.{id}',
                 'auth_endpoint' => '/api/broadcasting/auth',
                 'event' => 'stream.updated',

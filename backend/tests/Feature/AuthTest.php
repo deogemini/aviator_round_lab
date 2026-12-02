@@ -166,6 +166,28 @@ class AuthTest extends LabTestCase
         $this->postJson('/api/broadcasting/auth', ['socket_id' => '1234.5678', 'channel_name' => 'private-lab.stream.999999'])->assertForbidden();
     }
 
+    public function test_realtime_settings_use_the_public_websocket_address_not_the_internal_one(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        // Laravel publishes to Reverb internally over plain HTTP on 8080…
+        config([
+            'reverb.apps.apps.0.options.port' => 8080,
+            'reverb.apps.apps.0.options.scheme' => 'http',
+            'lab.realtime.public_port' => 443,
+            'lab.realtime.public_scheme' => 'https',
+        ]);
+
+        // …while the app is told to connect through the web server with TLS.
+        $this->getJson('/api/v1/settings')
+            ->assertJsonPath('realtime.port', 443)
+            ->assertJsonPath('realtime.scheme', 'wss');
+
+        config(['lab.realtime.public_port' => null, 'lab.realtime.public_scheme' => null]);
+        $this->getJson('/api/v1/settings')
+            ->assertJsonPath('realtime.port', 8080)
+            ->assertJsonPath('realtime.scheme', 'ws');
+    }
+
     public function test_settings_expose_private_channel_details_but_no_secret(): void
     {
         Sanctum::actingAs(User::factory()->create());

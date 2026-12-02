@@ -1,0 +1,5 @@
+# Aviator Round Lab — Laravel scheduler (template; install.sh replaces __APP_DIR__).
+# Runs lab:maintain every minute, which marks windows Unscored when a feed goes silent.
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+* * * * * www-data cd __APP_DIR__/backend && php artisan schedule:run >> /dev/null 2>&1

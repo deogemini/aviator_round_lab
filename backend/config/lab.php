@@ -9,6 +9,16 @@ return [
     */
     'registration_open' => (bool) env('LAB_REGISTRATION_OPEN', true),
 
+    /*
+    | The WebSocket address the mobile app connects to. In production Reverb listens privately on
+    | 127.0.0.1:8080 (REVERB_* is how Laravel publishes to it) while the app connects through the
+    | web server on 443/https. Leave blank to reuse REVERB_PORT / REVERB_SCHEME (local development).
+    */
+    'realtime' => [
+        'public_port' => env('LAB_WS_PUBLIC_PORT') ?: null,
+        'public_scheme' => env('LAB_WS_PUBLIC_SCHEME') ?: null,
+    ],
+
     'demo_seed' => (int) env('LAB_DEMO_SEED', 20261202),
 
     /*

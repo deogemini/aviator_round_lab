@@ -20,6 +20,10 @@ class NextRoundEstimator
 
     public function onRoundClosed(Stream $stream, Round $round, CarbonImmutable $issuedAt): void
     {
+        if ($stream->order_only) {
+            $this->bindBySequence($stream, $round);
+        }
+
         $this->scoreBoundTo($round);
         $this->expireUnbound($stream, $round);
 
@@ -86,6 +90,24 @@ class NextRoundEstimator
         }
 
         return null;
+    }
+
+    /**
+     * Order-only history has no start events: the estimate saved after round N binds to round N+1
+     * only when the provider sequence is exactly consecutive (an import gap breaks the binding).
+     */
+    private function bindBySequence(Stream $stream, Round $round): void
+    {
+        if ($round->provider_sequence === null) {
+            return;
+        }
+
+        NextRoundEstimate::query()
+            ->where('stream_id', $stream->id)
+            ->where('state', NextRoundEstimate::STATE_PENDING)
+            ->whereNull('target_round_id')
+            ->whereHas('afterRound', fn ($q) => $q->where('provider_sequence', $round->provider_sequence - 1))
+            ->update(['target_round_id' => $round->id]);
     }
 
     private function scoreBoundTo(Round $round): void

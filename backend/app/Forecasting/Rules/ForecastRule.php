@@ -53,6 +53,15 @@ abstract class ForecastRule
     }
 
     /**
+     * Whether the rule depends on real round end times (clock minutes, hours). Such rules are not
+     * applicable to order-only imported history.
+     */
+    public function usesClockTime(): bool
+    {
+        return false;
+    }
+
+    /**
      * A disabled-reason when the rule cannot run with these params (e.g. undefined thresholds).
      *
      * @param  array<string, mixed>  $params

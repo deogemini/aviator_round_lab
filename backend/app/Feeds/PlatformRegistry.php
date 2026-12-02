@@ -13,7 +13,7 @@ class PlatformRegistry
     {
         $config = config("lab.platforms.{$platformKey}");
 
-        if ($config === null || ($config['mode'] ?? null) === 'demo') {
+        if ($config === null || in_array($config['mode'] ?? null, ['demo', 'import'], true)) {
             return null;
         }
 
@@ -56,6 +56,29 @@ class PlatformRegistry
                 'unavailable_reason' => null,
                 'connection_status' => null,
                 'rooms' => $this->rooms($key, DataSource::Demo, $config['rooms']),
+            ];
+        }
+
+        if (($config['mode'] ?? null) === 'import') {
+            return [
+                'key' => $key,
+                'name' => $config['name'],
+                'mode' => 'import',
+                'available' => true,
+                'availability_label' => 'Your imported history (replay, not live)',
+                'unavailable_reason' => null,
+                'connection_status' => null,
+                'rooms' => Stream::query()
+                    ->where('source', DataSource::Replay->value)
+                    ->orderBy('room_label')
+                    ->get()
+                    ->map(fn (Stream $stream) => [
+                        'stream_id' => $stream->id,
+                        'room_key' => $stream->room_key,
+                        'room_label' => $stream->room_label,
+                        'source' => $stream->source->value,
+                        'order_only' => (bool) $stream->order_only,
+                    ])->all(),
             ];
         }
 

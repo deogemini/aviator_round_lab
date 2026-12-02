@@ -99,7 +99,7 @@ class _RuleCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       child: ExpansionTile(
         title: Text('${rule['title']} · v${rule['version']}', style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text(enabled ? _summary(all) : (rule['disabled_reason'] as String? ?? 'Disabled')),
+        subtitle: Text(rule['not_applicable'] as String? ?? (enabled ? _summary(all) : (rule['disabled_reason'] as String? ?? 'Disabled'))),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         children: [

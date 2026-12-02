@@ -20,6 +20,11 @@ class ElevenXRule extends ForecastRule
         return 'B_11X';
     }
 
+    public function usesClockTime(): bool
+    {
+        return true;
+    }
+
     public function title(): string
     {
         return 'Rule B — Exactly 11.00x, then 20x+ three minutes later';

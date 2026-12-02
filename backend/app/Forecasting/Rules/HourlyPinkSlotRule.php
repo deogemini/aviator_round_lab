@@ -22,6 +22,11 @@ class HourlyPinkSlotRule extends ForecastRule
         return $this->code;
     }
 
+    public function usesClockTime(): bool
+    {
+        return true;
+    }
+
     public function title(): string
     {
         $params = config("lab.rules.{$this->code}.params");

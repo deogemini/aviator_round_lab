@@ -323,4 +323,70 @@ void main() {
       expect(saveLookback.onPressed, isNull);
     });
   });
+
+  group('Import round history', () {
+    Future<void> openImport(WidgetTester tester) async {
+      await tester.tap(find.byKey(const Key('open-import')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Admins can paste the history strip and see a preview before importing', (tester) async {
+      await pumpApp(tester);
+      expect(find.text('Imported history'), findsOneWidget);
+
+      await openImport(tester);
+      await tester.enterText(find.byKey(const Key('import-text')), '9.72x 1.89x 1.40x 12.41x 2.26x');
+      await tester.pump();
+
+      expect(find.text('5 rounds: 2 blue · 2 purple · 1 pink'), findsOneWidget);
+      expect(find.text('Import 5 rounds'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('import-submit')));
+      await tester.pump();
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump();
+      await tester.pump();
+
+      expect(requests, contains('POST imports/rounds'));
+      expect(find.text('New rounds added'), findsOneWidget);
+    });
+
+    testWidgets('Values that are not multipliers block the import', (tester) async {
+      await pumpApp(tester);
+      await openImport(tester);
+
+      await tester.enterText(find.byKey(const Key('import-text')), '9.72x 0.50x hello');
+      await tester.pump();
+
+      expect(find.text('Not multipliers: 0.50, hello'), findsOneWidget);
+      final button = tester.widget<FilledButton>(find.byKey(const Key('import-submit')));
+      expect(button.onPressed, isNull);
+    });
+
+    testWidgets('Server validation messages are shown', (tester) async {
+      await pumpApp(tester, responses: {
+        'imports/rounds': const Reply(422, {
+          'message': 'bad',
+          'errors': {'text': ['Paste at most 2000 values at a time.']},
+        }),
+      });
+      await openImport(tester);
+
+      await tester.enterText(find.byKey(const Key('import-text')), '2.00x 3.00x');
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('import-submit')));
+      await tester.pump();
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump();
+
+      expect(find.text('Paste at most 2000 values at a time.'), findsOneWidget);
+    });
+
+    testWidgets('Members cannot import', (tester) async {
+      await pumpApp(tester, responses: {'auth/me': {'data': userJson(admin: false)}});
+
+      expect(find.byKey(const Key('open-import')), findsNothing);
+      expect(find.text('Only the lab administrator can import history.'), findsOneWidget);
+    });
+  });
 }

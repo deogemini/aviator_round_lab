@@ -23,6 +23,7 @@ class Round extends LabModel
             'last_tick_provider_at' => 'immutable_datetime',
             'rules_evaluated_at' => 'immutable_datetime',
             'duration_ms' => 'integer',
+            'time_estimated' => 'boolean',
             'provider_sequence' => 'integer',
         ];
     }

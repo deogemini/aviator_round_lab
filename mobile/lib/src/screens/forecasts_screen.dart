@@ -118,7 +118,8 @@ class _ForecastTile extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       child: ListTile(
         title: Text(forecastHeadline(lab, f), style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text('${f.ruleTitle} · v${f.ruleVersion}${f.variant != null ? ' · ${f.variant}' : ''}\n$window\nIssued ${lab.fmt.time(f.issuedAt)}'
+        subtitle: Text('${f.ruleTitle} · v${f.ruleVersion}${f.variant != null ? ' · ${f.variant}' : ''}\n$window'
+            '${lab.selectedOrderOnly ? '\nImported history (replay)' : '\nIssued ${lab.fmt.time(f.issuedAt)}'}'
             '${f.unscoredReason != null ? '\n${reasonLabel(f.unscoredReason)}' : ''}'),
         isThreeLine: true,
         trailing: StateChip(f.state),

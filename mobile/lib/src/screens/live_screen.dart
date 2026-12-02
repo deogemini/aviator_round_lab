@@ -110,8 +110,12 @@ class _CurrentRoundCard extends StatelessWidget {
         Center(child: MultiplierChip(multiplier: round.finalMultiplier, colour: round.colour, large: true)),
         const SizedBox(height: 8),
         LabeledValue('Measured flight duration', round.durationMs == null ? 'Unavailable (no start/end timestamps)' : seconds(round.durationMs, digits: 2), emphasis: true),
-        LabeledValue('Ended at (provider)', lab.fmt.time(round.endedAt, millis: true)),
-        LabeledValue('Received at', lab.fmt.time(round.receivedEndedAt, millis: true)),
+        if (round.timeEstimated)
+          LabeledValue('Round', '#${round.sequence ?? '?'} in order · time not recorded')
+        else ...[
+          LabeledValue('Ended at (provider)', lab.fmt.time(round.endedAt, millis: true)),
+          LabeledValue('Received at', lab.fmt.time(round.receivedEndedAt, millis: true)),
+        ],
       ],
     );
   }

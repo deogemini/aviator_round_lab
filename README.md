@@ -88,6 +88,23 @@ unavailable). Replay output is labelled **replay** and never mixed with demo or 
 On Docker Desktop for Windows each event takes ~150 ms (database round-trips), so 2,000 rounds take
 roughly 10 minutes.
 
+### Import results you copied from a game (no timestamps)
+
+In the app: **Platforms → Imported history → Import round history** (administrators). Paste the
+multipliers exactly as the game's history strip shows them, e.g. `9.72x 1.89x 1.40x 1.01x`, choose
+*Newest first* (the strip's order) or *Oldest first*, and import. API: `POST /api/v1/imports/rounds`
+with `label`, `text`, `order` (`newest_first|oldest_first`) and optional `continues_previous`.
+
+- Pasting again later is safe: rounds that overlap the end of the existing history (3+ in a row)
+  are skipped. A paste that does not connect is stored after a recorded gap, so no rule is scored
+  across it — unless you tick *These rounds follow straight on from my last import*.
+- The strip shows round **order but not times**. Imported rooms are marked order-only: Rule C,
+  S1–S7, the next-round range forecast, observations and the paper simulation run; clock-minute
+  rules (A, B, hourly slots), flight duration and the 7x timing experiment show **Not applicable**.
+  Rounds get placeholder times only to keep them in order, and the app shows "time not recorded".
+- A few hundred rounds are needed before comparisons mean anything (30 scored forecasts per rule
+  minimum; the range model needs 50 earlier rounds).
+
 ### Choose parameters on earlier data, then freeze them
 
 ```powershell

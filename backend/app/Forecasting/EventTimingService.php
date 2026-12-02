@@ -34,7 +34,7 @@ class EventTimingService
 
     public function onRoundClosed(Stream $stream, Round $round, CarbonImmutable $issuedAt): void
     {
-        if ($round->provider_ended_at === null || ! self::qualifies($round)) {
+        if ($stream->order_only || $round->provider_ended_at === null || ! self::qualifies($round)) {
             return;
         }
 

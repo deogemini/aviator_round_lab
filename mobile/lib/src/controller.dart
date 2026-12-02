@@ -233,6 +233,33 @@ class LabController extends ChangeNotifier {
     await refreshLive();
   }
 
+  /// The selected room is imported history: round order is known, times are not.
+  bool get selectedOrderOnly => selectedRoom?.orderOnly ?? false;
+
+  /// Imports pasted results (admin only), then opens the imported room.
+  Future<Map<String, dynamic>> importRounds({required String label, required String text, required bool newestFirst, required bool continuesPrevious}) async {
+    final response = (await api.post('imports/rounds', {
+      'label': label,
+      'text': text,
+      'order': newestFirst ? 'newest_first' : 'oldest_first',
+      'continues_previous': continuesPrevious,
+    })) as Map<String, dynamic>;
+    final result = response['data'] as Map<String, dynamic>;
+
+    await loadPlatforms();
+    for (final platform in platforms) {
+      for (final room in platform.rooms) {
+        if (room.streamId == result['stream_id']) {
+          await selectRoom(platform, room);
+        }
+      }
+    }
+    dataVersion++;
+    _notify();
+
+    return result;
+  }
+
   /// Opens the operator's own sign-in page in the system browser (passwords/OTPs never touch the app).
   Future<String> connectPlatform(PlatformInfo platform) async {
     final response = (await api.post('platforms/${platform.key}/connect')) as Map<String, dynamic>;

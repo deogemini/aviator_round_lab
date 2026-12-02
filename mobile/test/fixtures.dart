@@ -38,6 +38,16 @@ Map<String, Object> defaultResponses() => {
             ],
           },
           {
+            'key': 'import',
+            'name': 'Imported history',
+            'mode': 'import',
+            'available': true,
+            'availability_label': 'Your imported history (replay, not live)',
+            'unavailable_reason': null,
+            'connection_status': null,
+            'rooms': [],
+          },
+          {
             'key': 'sportpesa',
             'name': 'SportPesa',
             'mode': null,
@@ -49,6 +59,9 @@ Map<String, Object> defaultResponses() => {
           },
         ],
       },
+      'imports/rounds': const Reply(201, {
+        'data': {'stream_id': 9, 'room_label': 'SportPesa Aviator', 'parsed': 5, 'overlap_skipped': 0, 'added': 5, 'gap_before': false, 'total_rounds': 5},
+      }),
       'streams/1/live': liveSnapshot(),
       'streams/1/forecasts': {
         'data': [forecast()],

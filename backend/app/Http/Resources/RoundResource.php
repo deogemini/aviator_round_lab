@@ -27,6 +27,7 @@ class RoundResource extends JsonResource
             'colour_label' => $this->colour?->label(),
             'duration_ms' => $this->duration_ms,
             'duration_available' => $this->duration_ms !== null,
+            'time_estimated' => (bool) $this->time_estimated,
             'provider_started_at' => $this->provider_started_at?->toIso8601ZuluString('millisecond'),
             'provider_ended_at' => $this->provider_ended_at?->toIso8601ZuluString('millisecond'),
             'received_started_at' => $this->received_started_at?->toIso8601ZuluString('millisecond'),

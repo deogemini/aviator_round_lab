@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FeedIngestController;
 use App\Http\Controllers\Api\ForecastController;
+use App\Http\Controllers\Api\ImportController;
 use App\Http\Controllers\Api\PlatformController;
 use App\Http\Controllers\Api\RuleController;
 use App\Http\Controllers\Api\SettingsController;
@@ -49,6 +50,7 @@ Route::prefix('v1')->name('api.')->group(function () {
             Route::post('platforms/{platform}/disconnect', [PlatformController::class, 'disconnect'])->name('platforms.disconnect');
             Route::post('rules/{code}/versions', [RuleController::class, 'storeVersion'])->name('rules.versions.store');
             Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
+            Route::post('imports/rounds', [ImportController::class, 'store'])->name('imports.rounds.store');
         });
     });
 });

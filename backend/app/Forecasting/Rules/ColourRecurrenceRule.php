@@ -22,6 +22,11 @@ class ColourRecurrenceRule extends ForecastRule
         return $this->code;
     }
 
+    public function usesClockTime(): bool
+    {
+        return true;
+    }
+
     public function title(): string
     {
         return 'Rule A — '.ucfirst($this->colour).' recurs three minutes later';

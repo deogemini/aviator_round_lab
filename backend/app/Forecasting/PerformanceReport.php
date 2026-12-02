@@ -40,11 +40,13 @@ class PerformanceReport
 
         return [
             'stream' => ['id' => $stream->id, 'platform' => $stream->platform_key, 'room' => $stream->room_label, 'source' => $stream->source->value],
-            'source_label' => match ($stream->source->value) {
-                'demo' => 'Demo statistics (simulated data)',
-                'replay' => 'Historical replay statistics (not issued live)',
+            'source_label' => match (true) {
+                $stream->order_only => 'Imported history (replay of pasted results, round order only — not issued live)',
+                $stream->source->value === 'demo' => 'Demo statistics (simulated data)',
+                $stream->source->value === 'replay' => 'Historical replay statistics (not issued live)',
                 default => 'Live-issued forecast statistics',
             },
+            'order_only' => (bool) $stream->order_only,
             'minimum_scored_for_comparison' => (int) config('lab.minimum_scored_for_comparison'),
             'rules' => $this->rules($stream),
             'duration' => $this->durationScorecard($stream),
@@ -72,7 +74,10 @@ class PerformanceReport
 
                 [$from, $to] = $this->period($stream, $version);
                 $spec = $rule->baseline($version->params);
-                $baseline = ($from && $to && $from < $to && $rule->missingDefinition($version->params) === null)
+                $notApplicable = $stream->order_only && $rule->usesClockTime()
+                    ? 'Not applicable: imported history has round order but no round times.'
+                    : null;
+                $baseline = ($notApplicable === null && $from && $to && $from < $to && $rule->missingDefinition($version->params) === null)
                     ? $this->baselines->compute($stream->id, $from, $to, $spec)
                     : ['rate' => null, 'windows' => 0, 'hits' => 0];
 
@@ -84,6 +89,7 @@ class PerformanceReport
                 }
 
                 $output[] = $rule->describe($version) + [
+                    'not_applicable' => $notApplicable,
                     'evaluation_period' => ['from' => $from?->toIso8601ZuluString(), 'to' => $to?->toIso8601ZuluString()],
                     'baseline_description' => $this->baselineDescription($spec),
                     'variants' => $rows,
@@ -382,7 +388,11 @@ class PerformanceReport
                 'extrapolation_mae_seconds' => $seconds($both, 'error_ms'),
                 'median_interval_baseline_mae_seconds' => $seconds($both, 'baseline_error_ms'),
             ],
-            'status' => $both->count() < (int) config('lab.minimum_duration_sample') ? 'Insufficient data' : 'ok',
+            'status' => match (true) {
+                (bool) $stream->order_only => 'Not applicable (imported history has no round times)',
+                $both->count() < (int) config('lab.minimum_duration_sample') => 'Insufficient data',
+                default => 'ok',
+            },
         ];
     }
 

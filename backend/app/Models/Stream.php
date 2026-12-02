@@ -14,6 +14,7 @@ class Stream extends LabModel
             'last_received_at' => 'immutable_datetime',
             'last_provider_at' => 'immutable_datetime',
             'demo_next_index' => 'integer',
+            'order_only' => 'boolean',
         ];
     }
 

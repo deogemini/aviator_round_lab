@@ -55,6 +55,15 @@ return [
                 'demo-room-2' => 'Demo room 2',
             ],
         ],
+        /*
+        | Round history pasted by a user (e.g. from a game's history strip) and CSV replays.
+        | Labelled as replay; order-only imports skip clock-based experiments.
+        */
+        'import' => [
+            'name' => 'Imported history',
+            'mode' => 'import',
+            'rooms' => [],
+        ],
         'sportpesa' => [
             'name' => 'SportPesa',
             /*

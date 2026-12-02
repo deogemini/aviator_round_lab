@@ -116,7 +116,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 dense: true,
                 leading: MultiplierChip(multiplier: r.finalMultiplier, colour: r.colour),
                 title: Text(r.roundId),
-                subtitle: Text('Ended ${lab.fmt.dateTime(r.endedAt)} · ${r.durationMs == null ? 'duration unavailable' : 'flight ${seconds(r.durationMs, digits: 2)}'}'),
+                subtitle: Text(r.timeEstimated
+                    ? 'Round #${r.sequence ?? '?'} in order · time not recorded'
+                    : 'Ended ${lab.fmt.dateTime(r.endedAt)} · ${r.durationMs == null ? 'duration unavailable' : 'flight ${seconds(r.durationMs, digits: 2)}'}'),
               );
             },
           ),

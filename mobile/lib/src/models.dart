@@ -1,19 +1,23 @@
 DateTime? parseTime(dynamic value) => value is String ? DateTime.parse(value).toUtc() : null;
 
 class RoomInfo {
-  RoomInfo({required this.streamId, required this.roomKey, required this.roomLabel, required this.source});
+  RoomInfo({required this.streamId, required this.roomKey, required this.roomLabel, required this.source, this.orderOnly = false});
 
   factory RoomInfo.fromJson(Map<String, dynamic> json) => RoomInfo(
         streamId: json['stream_id'] as int,
         roomKey: json['room_key'] as String,
         roomLabel: json['room_label'] as String,
         source: json['source'] as String,
+        orderOnly: json['order_only'] as bool? ?? false,
       );
 
   final int streamId;
   final String roomKey;
   final String roomLabel;
   final String source;
+
+  /// Imported history with round order but no real times.
+  final bool orderOnly;
 }
 
 class PlatformInfo {
@@ -61,6 +65,10 @@ class RoundInfo {
   String? get colour => json['colour'] as String?;
   String? get colourLabel => json['colour_label'] as String?;
   int? get durationMs => json['duration_ms'] as int?;
+  int? get sequence => json['sequence'] as int?;
+
+  /// True for imported rounds: the stored time is only a placeholder that keeps them in order.
+  bool get timeEstimated => json['time_estimated'] as bool? ?? false;
   DateTime? get startedAt => parseTime(json['provider_started_at']);
   DateTime? get endedAt => parseTime(json['provider_ended_at']);
   DateTime? get receivedEndedAt => parseTime(json['received_ended_at']);

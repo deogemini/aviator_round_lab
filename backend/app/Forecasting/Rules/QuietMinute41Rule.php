@@ -25,6 +25,11 @@ class QuietMinute41Rule extends ForecastRule
         return 'H_PINK_41_AFTER_QUIET';
     }
 
+    public function usesClockTime(): bool
+    {
+        return true;
+    }
+
     public function title(): string
     {
         return 'Hourly pink slot — minute 41 after a pink-free 38–39';

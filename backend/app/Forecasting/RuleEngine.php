@@ -38,7 +38,13 @@ class RuleEngine
         $created = 0;
 
         foreach ($this->registry->activeAt($issuedAt) as $version) {
-            foreach ($this->registry->get($version->rule_code)->onRoundClosed($round, $history, $version, $issuedAt) as $draft) {
+            $rule = $this->registry->get($version->rule_code);
+
+            if ($stream->order_only && $rule->usesClockTime()) {
+                continue;
+            }
+
+            foreach ($rule->onRoundClosed($round, $history, $version, $issuedAt) as $draft) {
                 $created += $this->persist($stream, $version, $draft, $issuedAt) ? 1 : 0;
             }
         }
@@ -48,6 +54,10 @@ class RuleEngine
 
     public function onClock(Stream $stream, CarbonImmutable $now): int
     {
+        if ($stream->order_only) {
+            return 0;
+        }
+
         $created = 0;
 
         foreach ($this->registry->activeAt($now) as $version) {

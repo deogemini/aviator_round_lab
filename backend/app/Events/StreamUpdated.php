@@ -2,12 +2,12 @@
 
 namespace App\Events;
 
-use Illuminate\Broadcasting\Channel;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Foundation\Events\Dispatchable;
 
 /**
- * Pushed to Flutter over Reverb on the public channel "lab.stream.{id}".
+ * Pushed to Flutter over Reverb on the private channel "private-lab.stream.{id}" (signed-in users).
  * Contains no secrets; clients refetch details over the API on non-tick updates.
  */
 class StreamUpdated implements ShouldBroadcastNow
@@ -19,9 +19,9 @@ class StreamUpdated implements ShouldBroadcastNow
      */
     public function __construct(public int $streamId, public string $kind, public array $data) {}
 
-    public function broadcastOn(): Channel
+    public function broadcastOn(): PrivateChannel
     {
-        return new Channel("lab.stream.{$this->streamId}");
+        return new PrivateChannel("lab.stream.{$this->streamId}");
     }
 
     public function broadcastAs(): string

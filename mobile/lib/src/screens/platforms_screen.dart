@@ -62,7 +62,8 @@ class _PlatformCard extends StatelessWidget {
           if (platform.mode == 'account_linked') ...[
             Text('Connection: ${platform.connectionStatus ?? 'not connected'} (authorization alone does not make the feed live)'),
             const SizedBox(height: 6),
-            OutlinedButton.icon(
+            if (!lab.isAdmin) const Text('Only the lab administrator can connect the operator account.'),
+            if (lab.isAdmin) OutlinedButton.icon(
               icon: const Icon(Icons.open_in_browser),
               label: const Text('Sign in with operator'),
               onPressed: () async {

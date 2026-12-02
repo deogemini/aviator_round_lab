@@ -1,5 +1,21 @@
+/// A canned non-200 response.
+class Reply {
+  const Reply(this.status, this.body);
+
+  final int status;
+  final Object body;
+}
+
+Map<String, Object?> userJson({bool admin = true}) => {'id': 1, 'name': 'Amina', 'email': 'amina@example.test', 'is_admin': admin};
+
+Map<String, Object?> session({bool admin = true}) => {'token': 'new-token', 'token_type': 'Bearer', 'expires_at': null, 'user': userJson(admin: admin)};
+
 /// Canned API responses mirroring the Laravel API's JSON shapes.
 Map<String, Object> defaultResponses() => {
+      'auth/me': {'data': userJson()},
+      'auth/login': session(),
+      'auth/register': Reply(201, session()),
+      'auth/logout': {'message': 'Signed out.'},
       'settings': {
         'display_timezone': 'Africa/Dar_es_Salaam',
         'lookback_rounds': 200,

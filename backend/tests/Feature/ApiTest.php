@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Enums\DataSource;
 use App\Models\RuleVersion;
+use App\Models\User;
+use Laravel\Sanctum\Sanctum;
 use Tests\LabTestCase;
 
 class ApiTest extends LabTestCase
@@ -12,6 +14,7 @@ class ApiTest extends LabTestCase
     {
         parent::setUp();
         $this->bootRules();
+        Sanctum::actingAs(User::factory()->admin()->create());
     }
 
     public function test_platform_list_shows_demo_and_sportpesa_unavailable(): void

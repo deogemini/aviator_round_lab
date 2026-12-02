@@ -120,8 +120,34 @@ fetched from `/api/v1/settings` at runtime — no keys are compiled into the APK
 
 To change the default at build time: `flutter run --dart-define=LAB_API_URL=http://192.168.1.20:8000`.
 
-## 4. Acceptance walkthrough
+## 4. Accounts and sign-in
 
+Every lab endpoint requires a signed-in user (Laravel Sanctum bearer tokens).
+
+- **Create an account** on the app's first screen (*New here? Create an account*). The **first
+  account on a server becomes the administrator**; later accounts are members.
+- **Members** can view everything. **Administrators** can also change settings and rule versions
+  and connect operator accounts.
+- Set `LAB_REGISTRATION_OPEN=false` in `backend/.env` to close sign-ups once your team has
+  accounts (the very first admin account can still be created on an empty server).
+- Tokens expire after `SANCTUM_TOKEN_EXPIRATION_MINUTES` (30 days by default). Sign-out revokes
+  the token on the server. The app stores the token in Android's encrypted storage and returns to
+  the sign-in screen when it expires or is revoked.
+- Five failed sign-ins per email and IP lock that combination for a minute.
+- WebSocket updates use private channels (`private-lab.stream.{id}`), authorised with the same
+  token at `POST /api/broadcasting/auth`.
+- Two endpoints stay public by design, each protected another way: the operator OAuth callback
+  (one-time `state` value) and pushed feed events (HMAC signature).
+
+This lab account is **not** a betting account; never enter betting-site passwords in the app.
+
+API: `POST /api/v1/auth/register` (`name, email, password, password_confirmation`),
+`POST /api/v1/auth/login` (`email, password`), `GET /api/v1/auth/me`, `POST /api/v1/auth/logout`.
+Send `Authorization: Bearer <token>` on every other request.
+
+## 5. Acceptance walkthrough
+
+0. On the first screen, create an account (you become the administrator).
 1. **Platforms** → Demo → *Demo room 1*. SportPesa shows **Integration unavailable**.
 2. **Live** shows the round ID, state, elapsed flight time ("The current flight has lasted…"),
    current multiplier, then the final multiplier + colour + measured duration. The status says
@@ -134,7 +160,7 @@ To change the default at build time: `flutter run --dart-define=LAB_API_URL=http
 5. **Results** shows, per rule and variant: triggers, forecasts, hits, misses, unscored, hit rate,
    matched baseline rate and difference in percentage points, plus the verdict.
 
-## 5. What is implemented
+## 6. What is implemented
 
 ### Colours (decimal arithmetic, never floats)
 Blue 1.00–1.99x · Purple 2.00–9.99x · Pink ≥ 10.00x. Multipliers are stored as `numeric(12,2)`
@@ -210,7 +236,7 @@ Duplicate events (unique event key per stream), job retries (unique forecast/tri
 keys), reconnects (coverage gaps), out-of-order delivery (start after end still yields duration;
 late rounds re-score), missing starts, and round IDs reused across rooms (rounds keyed by stream).
 
-## 6. Live operator integrations
+## 7. Live operator integrations
 
 No operator endpoints are hard-coded. SportPesa stays **Integration unavailable** until the
 server `.env` is configured with documented values:
@@ -244,7 +270,7 @@ status becomes **Live** only after fresh, valid events arrive for the selected r
 Secrets live only in the server environment. They are never returned by the API, logged, or
 bundled into the Flutter app.
 
-## 7. Tests
+## 8. Tests
 
 ```powershell
 cd backend
@@ -265,12 +291,14 @@ flutter test
 Backend tests need the Docker PostgreSQL (`aviator_lab_test` database is created by
 `docker/postgres-init.sql`). Coverage includes colour boundaries, exact decimal triggers, minute/
 hour/day rollover, duplicate triggers and events, incomplete windows, late-arriving events, rule
-version changes, future-data leakage, timing experiments, OAuth token storage, signed ingest and
-"Live" gating.
+version changes, future-data leakage, timing experiments, OAuth token storage, signed ingest,
+"Live" gating, registration/login/logout, token expiry, login throttling, admin-only actions and
+private-channel authorisation.
 
-## 8. What still requires operator access
+## 9. What still requires operator access
 
 - Any real SportPesa (or other operator) feed: documentation, credentials, the event delivery
   mechanism and a mapping into the event format above.
 - Verifying that operator timestamps are trustworthy enough for duration and clock-minute scoring.
-- Production hardening: authentication on the lab API, HTTPS/WSS, and a non-development web server.
+- Production hardening: HTTPS/WSS, a non-development web server, and email verification or
+  password reset if accounts are opened beyond a trusted team.

@@ -9,9 +9,11 @@ use App\Models\PlatformConnection;
 use App\Models\Round;
 use App\Models\RuleVersion;
 use App\Models\Stream;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Laravel\Sanctum\Sanctum;
 use Tests\LabTestCase;
 
 /**
@@ -26,6 +28,7 @@ class LiveIntegrationTest extends LabTestCase
     {
         parent::setUp();
         $this->bootRules();
+        Sanctum::actingAs(User::factory()->admin()->create());
     }
 
     private function enableSharedFeed(): void

@@ -4,6 +4,11 @@ return [
 
     'display_timezone' => env('LAB_DISPLAY_TIMEZONE', 'Africa/Dar_es_Salaam'),
 
+    /*
+    | When false, only the very first account (which becomes the admin) can register.
+    */
+    'registration_open' => (bool) env('LAB_REGISTRATION_OPEN', true),
+
     'demo_seed' => (int) env('LAB_DEMO_SEED', 20261202),
 
     /*

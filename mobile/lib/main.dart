@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 
 import 'src/controller.dart';
+import 'src/screens/auth_screen.dart';
 import 'src/screens/forecasts_screen.dart';
 import 'src/screens/history_screen.dart';
 import 'src/screens/live_screen.dart';
@@ -33,9 +34,25 @@ class AviatorRoundLabApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: ThemeData(colorSchemeSeed: seed, useMaterial3: true),
         darkTheme: ThemeData(colorSchemeSeed: seed, brightness: Brightness.dark, useMaterial3: true),
-        home: const HomeShell(),
+        home: const AuthGate(),
       ),
     );
+  }
+}
+
+/// Shows the sign-in screen until the user has a valid session.
+class AuthGate extends StatelessWidget {
+  const AuthGate({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final lab = LabScope.of(context);
+
+    if (!lab.authChecked) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    return lab.isSignedIn ? const HomeShell() : const AuthScreen();
   }
 }
 

@@ -5,8 +5,10 @@ namespace App\Providers;
 use App\Feeds\PlatformRegistry;
 use App\Forecasting\RuleEngine;
 use App\Forecasting\RuleRegistry;
+use App\Models\User;
 use App\Support\Database\MillisecondPostgresConnection;
 use Illuminate\Database\Connection;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -28,6 +30,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Gate::define('administer-lab', fn (User $user): bool => (bool) $user->is_admin);
     }
 }

@@ -50,7 +50,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final lab = LabScope.of(context);
     final zones = ((lab.settings?['available_timezones'] as List?) ?? ['Africa/Dar_es_Salaam']).cast<String>();
 
+    final admin = lab.isAdmin;
+    const adminOnly = 'Only the lab administrator can change this.';
+
     return ListView(padding: const EdgeInsets.only(bottom: 32), children: [
+      SectionCard(
+        title: 'Account',
+        trailing: Chip(label: Text(admin ? 'Administrator' : 'Member')),
+        children: [
+          LabeledValue('Name', lab.user?.name ?? '—'),
+          LabeledValue('Email', lab.user?.email ?? '—'),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.logout),
+            label: const Text('Sign out'),
+            onPressed: () async {
+              final confirmed = await showDialog<bool>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: const Text('Sign out?'),
+                  content: const Text('You will need your email and password to sign in again.'),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+                    FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Sign out')),
+                  ],
+                ),
+              );
+              if (confirmed == true) {
+                await lab.logout();
+              }
+            },
+          ),
+        ],
+      ),
       SectionCard(title: 'Server', subtitle: 'Android emulator: http://10.0.2.2:8000 · physical phone: your computer\'s LAN IP', children: [
         TextField(controller: _server, decoration: const InputDecoration(labelText: 'Server address')),
         const SizedBox(height: 8),
@@ -63,22 +95,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: const Text('Save and reconnect'),
         ),
       ]),
-      SectionCard(title: 'Display', children: [
+      SectionCard(title: 'Display', subtitle: admin ? null : adminOnly, children: [
         DropdownButtonFormField<String>(
+          isExpanded: true,
           initialValue: zones.contains(lab.timezone) ? lab.timezone : zones.first,
           decoration: const InputDecoration(labelText: 'Timezone for displayed times'),
           items: [for (final z in zones) DropdownMenuItem(value: z, child: Text(z))],
-          onChanged: (zone) async {
-            if (zone != null) {
-              await lab.updateSettings({'display_timezone': zone});
-            }
-          },
+          onChanged: !admin
+              ? null
+              : (zone) async {
+                  if (zone != null) {
+                    await lab.updateSettings({'display_timezone': zone});
+                  }
+                },
         ),
         const SizedBox(height: 8),
-        TextField(controller: _lookback, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Lookback (rounds) for estimates and observations')),
+        TextField(controller: _lookback, enabled: admin, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Lookback (rounds) for estimates and observations')),
         const SizedBox(height: 8),
         OutlinedButton(
-          onPressed: () async {
+          onPressed: !admin ? null : () async {
             try {
               await lab.updateSettings({'lookback_rounds': int.tryParse(_lookback.text) ?? 0});
               _toast('Saved');
@@ -94,9 +129,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
         child: Text('Experiment parameters', style: Theme.of(context).textTheme.titleLarge),
       ),
-      const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16),
-        child: Text('Parameters are frozen per version. Saving creates a new version from now on; earlier forecasts keep their original version, target and window.'),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Text('Parameters are frozen per version. Saving creates a new version from now on; earlier forecasts keep their original version, target and window.'
+            '${admin ? '' : ' $adminOnly'}'),
       ),
       FutureBuilder<dynamic>(
         future: _rules,
@@ -109,6 +145,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             for (final rule in rules)
               _RuleEditor(
                 rule: rule,
+                editable: admin,
                 onSaved: () => setState(() => _rules = lab.api.get('rules')),
               ),
           ]);
@@ -168,10 +205,11 @@ class _ObservationsCardState extends State<_ObservationsCard> {
 }
 
 class _RuleEditor extends StatefulWidget {
-  const _RuleEditor({required this.rule, required this.onSaved});
+  const _RuleEditor({required this.rule, required this.onSaved, required this.editable});
 
   final Map<String, dynamic> rule;
   final VoidCallback onSaved;
+  final bool editable;
 
   @override
   State<_RuleEditor> createState() => _RuleEditorState();
@@ -214,12 +252,14 @@ class _RuleEditorState extends State<_RuleEditor> {
           for (final e in _fields.entries)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
-              child: TextField(controller: e.value, decoration: InputDecoration(labelText: e.key, helperText: 'JSON value, e.g. 5, "20.00", ["1.43","1.13"] or null')),
+              child: TextField(controller: e.value, enabled: widget.editable, decoration: InputDecoration(labelText: e.key, helperText: 'JSON value, e.g. 5, "20.00", ["1.43","1.13"] or null')),
             ),
-          SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Enabled'), value: _enabled, onChanged: (v) => setState(() => _enabled = v)),
-          TextField(controller: _notes, decoration: const InputDecoration(labelText: 'Why this version? (notes)')),
-          const SizedBox(height: 8),
-          FilledButton(
+          SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Enabled'), value: _enabled, onChanged: widget.editable ? (v) => setState(() => _enabled = v) : null),
+          if (widget.editable) ...[
+            TextField(controller: _notes, decoration: const InputDecoration(labelText: 'Why this version? (notes)')),
+            const SizedBox(height: 8),
+          ],
+          if (widget.editable) FilledButton(
             onPressed: () async {
               final messenger = ScaffoldMessenger.of(context);
               final params = <String, dynamic>{};

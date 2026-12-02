@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: aviator-lab-postgres
+    environment:
+      POSTGRES_DB: aviator_lab
+      POSTGRES_USER: aviator_lab
+      POSTGRES_PASSWORD: ${AVIATOR_LAB_DB_PASSWORD:-aviator_lab_local}
+    ports:
+      - "5433:5432"
+    volumes:
+      - aviator_lab_pgdata:/var/lib/postgresql/data
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/01-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aviator_lab -d aviator_lab"]
+      interval: 3s
+      retries: 20
+volumes:
+  aviator_lab_pgdata:
